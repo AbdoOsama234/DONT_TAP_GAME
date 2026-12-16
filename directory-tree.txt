@@ -1,0 +1,362 @@
+lib/
+├── core/
+│   ├── app_cubit/
+│   │   ├── app_cubit.dart
+│   │   └── app_state.dart
+│   ├── di/
+│   │   ├── module/
+│   │   │   ├── di_module.dart
+│   │   │   └── dio_module.dart
+│   │   ├── di.config.dart
+│   │   └── di.dart
+│   ├── helpers/
+│   │   ├── document_helper/
+│   │   │   └── document_picker.dart
+│   │   ├── fire_base/
+│   │   │   └── firebase_notification.dart
+│   │   ├── dynamic_link_service.dart
+│   │   ├── enums.dart
+│   │   ├── format_price_helper.dart
+│   │   ├── locathion_name.dart
+│   │   ├── luanch_url.dart
+│   │   └── rate_app_helper.dart
+│   ├── network/
+│   │   ├── error_handler.dart
+│   │   ├── network_info.dart
+│   │   └── save_api.dart
+│   ├── state_renderer/
+│   │   ├── request_builder.dart
+│   │   ├── state_renderer.dart
+│   │   └── state_renderer_impl.dart
+│   ├── utils/
+│   │   ├── functions/
+│   │   │   ├── function_utils.dart
+│   │   │   └── function_validation.dart
+│   │   ├── widgets/
+│   │   │   ├── custom_error_widget.dart
+│   │   │   ├── custom_loading_widget.dart
+│   │   │   ├── error_widget_cached_network_image.dart
+│   │   │   └── place_holder_cached_network_image.dart
+│   │   └── app_rating_helper.dart
+│   ├── api_urls.dart
+│   ├── app_assets.dart
+│   ├── app_colors.dart
+│   ├── app_router.dart
+│   ├── app_sized_box.dart
+│   ├── app_validation.dart
+│   ├── bloc_observer.dart
+│   ├── constants.dart
+│   ├── extensions.dart
+│   ├── fuctions.dart
+│   ├── strings_manager.dart
+│   ├── text_style.dart
+│   └── theme_manager.dart
+├── data/
+│   ├── models/
+│   │   ├── base_response.dart
+│   │   ├── base_response.g.dart
+│   │   ├── name_model.dart
+│   │   ├── name_model.g.dart
+│   │   ├── pagination_model.dart
+│   │   └── pagination_model.g.dart
+│   ├── request/
+│   │   ├── base_request.dart
+│   │   └── base_request.g.dart
+│   ├── storage/
+│       ├── local/
+│       │   └── app_prefs.dart
+│       ├── remote/
+│           ├── dio_helper/
+│               └── dio_helper.dart
+├── features/
+│   ├── auth/
+│   │   ├── controller/
+│   │   │   ├── login_cubit.dart
+│   │   │   └── login_state.dart
+│   │   ├── data/
+│   │   │   ├── model/
+│   │   │   │   ├── forgot_password_model.dart
+│   │   │   │   ├── forgot_password_model.g.dart
+│   │   │   │   ├── forgot_password_request.dart
+│   │   │   │   ├── forgot_password_request.g.dart
+│   │   │   │   ├── user_model.dart
+│   │   │   │   ├── user_model.g.dart
+│   │   │   │   ├── user_register_request.dart
+│   │   │   │   └── user_register_request.g.dart
+│   │   │   ├── repository/
+│   │   │       ├── auth_repository.dart
+│   │   │       └── auth_repository.g.dart
+│   │   ├── view/
+│   │       ├── screens/
+│   │       │   ├── change_password_screen.dart
+│   │       │   ├── forget_password_screen.dart
+│   │       │   ├── login_screen.dart
+│   │       │   ├── otp_verification_screen.dart
+│   │       │   └── register_screen.dart
+│   │       ├── widgets/
+│   │           ├── auth_header.dart
+│   │           └── title_row.dart
+│   ├── chat/
+│   │   ├── controller/
+│   │   │   ├── chat_cubit.dart
+│   │   │   └── chat_state.dart
+│   │   ├── data/
+│   │   │   ├── models/
+│   │   │       ├── car_application_model.dart
+│   │   │       ├── car_application_model.g.dart
+│   │   │       └── chat_message_model.dart
+│   │   ├── view/
+│   │       ├── screens/
+│   │       │   └── chat_screen.dart
+│   │       ├── widgets/
+│   │           ├── chat_input_bar.dart
+│   │           ├── chat_widget.dart
+│   │           ├── message_bubble.dart
+│   │           ├── option_buttons_row.dart
+│   │           └── typing_indicator_bubble.dart
+│   ├── componnents/
+│   │   ├── date_time_widgets/
+│   │   │   ├── common.dart
+│   │   │   ├── start_end_date.dart
+│   │   │   └── start_end_time.dart
+│   │   ├── file_picker/
+│   │   │   ├── file_picker_cubit/
+│   │   │   │   ├── file_picker_cubit.dart
+│   │   │   │   └── file_picker_state.dart
+│   │   │   ├── file_picker_widget.dart
+│   │   │   └── image_picker_widget.dart
+│   │   ├── pdf/
+│   │   │   └── show_pdf_screen.dart
+│   │   ├── screen_builder/
+│   │   │   └── screen_builder.dart
+│   │   ├── app_asset_image.dart
+│   │   ├── app_dialoge.dart
+│   │   ├── app_divider.dart
+│   │   ├── app_logo.dart
+│   │   ├── app_network_image.dart
+│   │   ├── app_shimmers.dart
+│   │   ├── code_picker_textfield.dart
+│   │   ├── const_widget.dart
+│   │   ├── custom_app_bar.dart
+│   │   ├── custom_button.dart
+│   │   ├── custom_dialog.dart
+│   │   ├── custom_display_icon.dart
+│   │   ├── custom_drop_down.dart
+│   │   ├── custom_fab.dart
+│   │   ├── custom_file_picker.dart
+│   │   ├── custom_selection_menu.dart
+│   │   ├── custom_text_field.dart
+│   │   ├── empty_screen.dart
+│   │   ├── file_preview_screen.dart
+│   │   ├── icon_button.dart
+│   │   ├── info_screen.dart
+│   │   ├── internet_check_screen.dart
+│   │   ├── loading_widget.dart
+│   │   ├── login_dialog.dart
+│   │   ├── network_fullscreen_image.dart
+│   │   ├── salarie_container.dart
+│   │   ├── search_bar.dart
+│   │   ├── show_app_toast.dart
+│   │   ├── show_bottom_sheet.dart
+│   │   ├── show_flutter_snackbar.dart
+│   │   ├── to_cart_icon.dart
+│   │   ├── update_app_dialog.dart
+│   │   └── web_page_screen.dart
+│   ├── home/
+│   │   ├── controller/
+│   │   │   ├── home_screen_cubit.dart
+│   │   │   └── home_screen_state.dart
+│   │   ├── data/
+│   │   │   ├── enums/
+│   │   │   │   └── cars_enum.dart
+│   │   │   ├── models/
+│   │   │   │   ├── all_cars_model.dart
+│   │   │   │   ├── all_cars_model.g.dart
+│   │   │   │   ├── body_shape_model.dart
+│   │   │   │   ├── body_shape_model.g.dart
+│   │   │   │   ├── brand_model.dart
+│   │   │   │   ├── brand_model.g.dart
+│   │   │   │   ├── car_details_ui_models.dart
+│   │   │   │   ├── car_model_model.dart
+│   │   │   │   ├── car_model_model.g.dart
+│   │   │   │   ├── category_model.dart
+│   │   │   │   ├── category_model.g.dart
+│   │   │   │   ├── color_model.dart
+│   │   │   │   ├── color_model.g.dart
+│   │   │   │   ├── get_cars_request.dart
+│   │   │   │   ├── get_cars_request.g.dart
+│   │   │   │   ├── slider_model.dart
+│   │   │   │   ├── slider_model.g.dart
+│   │   │   │   ├── year_model.dart
+│   │   │   │   └── year_model.g.dart
+│   │   │   ├── repository/
+│   │   │       ├── home_repository.dart
+│   │   │       └── home_repository.g.dart
+│   │   ├── view/
+│   │       ├── car_details_widgets/
+│   │       │   ├── accordion_section_widget.dart
+│   │       │   ├── car_hero_header.dart
+│   │       │   ├── car_pdf_builder.dart
+│   │       │   ├── color_gallery_switcher.dart
+│   │       │   ├── exterior_images.dart
+│   │       │   ├── internal_images.dart
+│   │       │   ├── spec_grid.dart
+│   │       │   └── view_360_carousel.dart
+│   │       ├── home_widgets/
+│   │       │   ├── ai_chat_widget.dart
+│   │       │   ├── body_shape_item.dart
+│   │       │   ├── body_shape_list.dart
+│   │       │   ├── brand_item.dart
+│   │       │   ├── brandes_silder.dart
+│   │       │   ├── car_list.dart
+│   │       │   ├── car_widget.dart
+│   │       │   ├── cars_slider.dart
+│   │       │   ├── category_item.dart
+│   │       │   ├── color_item.dart
+│   │       │   ├── model_item.dart
+│   │       │   ├── notification_card.dart
+│   │       │   └── year_item.dart
+│   │       ├── screens/
+│   │           ├── all_body_shaps_screen.dart
+│   │           ├── all_brands_screen.dart
+│   │           ├── all_categories_screen.dart
+│   │           ├── all_colors_screen.dart
+│   │           ├── all_models_screen.dart
+│   │           ├── all_years_screen.dart
+│   │           ├── car_details_page.dart
+│   │           ├── car_pdf_screen.dart
+│   │           ├── cars_by_body_shape.dart
+│   │           ├── cars_by_brand_screen.dart
+│   │           ├── favorite_cars_screen.dart
+│   │           ├── home_screen.dart
+│   │           ├── notifications_screen.dart
+│   │           ├── panorama_viewer_screen.dart
+│   │           └── search_cars_screen.dart
+│   ├── main_screen/
+│   │   ├── controller/
+│   │   │   ├── main_screen_cubit.dart
+│   │   │   └── main_screen_state.dart
+│   │   ├── view/
+│   │       ├── screens/
+│   │       │   └── main_screen.dart
+│   │       ├── widgets/
+│   │           └── header_widget.dart
+│   ├── more/
+│   │   ├── controller/
+│   │   │   ├── more_cubit.dart
+│   │   │   └── more_state.dart
+│   │   ├── data/
+│   │   │   ├── models/
+│   │   │   │   ├── branch_model.dart
+│   │   │   │   ├── branch_model.g.dart
+│   │   │   │   ├── company_model.dart
+│   │   │   │   ├── company_model.g.dart
+│   │   │   │   ├── contact_us_model.dart
+│   │   │   │   ├── contact_us_model.g.dart
+│   │   │   │   ├── delete_account_request_model.dart
+│   │   │   │   ├── delete_account_request_model.g.dart
+│   │   │   │   ├── privacy_policy_model.dart
+│   │   │   │   ├── privacy_policy_model.g.dart
+│   │   │   │   ├── send_inquiry_request_model.dart
+│   │   │   │   ├── send_inquiry_request_model.g.dart
+│   │   │   │   ├── site_content_model.dart
+│   │   │   │   └── site_content_model.g.dart
+│   │   │   ├── repository/
+│   │   │       ├── more_repository.dart
+│   │   │       └── more_repository.g.dart
+│   │   ├── view/
+│   │       ├── screens/
+│   │       │   ├── about_company_screen.dart
+│   │       │   ├── contact_us_screen.dart
+│   │       │   ├── financing_bodies_screen.dart
+│   │       │   ├── more_screen.dart
+│   │       │   ├── our_branches_screen.dart
+│   │       │   ├── privacy_policy_screen.dart
+│   │       │   ├── profile_screen.dart
+│   │       │   ├── terms_conditions_screen.dart
+│   │       │   ├── user_car_request_details_screen.dart
+│   │       │   └── user_car_requests_screen.dart
+│   │       ├── widgets/
+│   │           ├── branche_card.dart
+│   │           ├── bullet_row.dart
+│   │           ├── car_request_widget.dart
+│   │           ├── info_card.dart
+│   │           ├── labeled_icon_row.dart
+│   │           ├── more_item_tile.dart
+│   │           ├── more_section_header.dart
+│   │           └── social_icons.dart
+│   ├── offers/
+│   │   ├── controller/
+│   │   │   ├── offers_cubit.dart
+│   │   │   └── offers_state.dart
+│   │   ├── data/
+│   │   │   ├── models/
+│   │   │   │   ├── offer_model.dart
+│   │   │   │   └── offer_model.g.dart
+│   │   │   ├── repository/
+│   │   │       ├── offers_repository.dart
+│   │   │       └── offers_repository.g.dart
+│   │   ├── view/
+│   │       ├── screens/
+│   │       │   └── offers_screen.dart
+│   │       ├── widgets/
+│   │           ├── offers_slider.dart
+│   │           └── offers_widget.dart
+│   ├── packages/
+│   │   ├── controller/
+│   │   │   ├── packages_cubit.dart
+│   │   │   └── packages_state.dart
+│   │   ├── data/
+│   │   │   ├── models/
+│   │   │   │   ├── package_model.dart
+│   │   │   │   └── package_model.g.dart
+│   │   │   ├── repository/
+│   │   │       ├── packages_repository.dart
+│   │   │       └── packages_repository.g.dart
+│   │   ├── view/
+│   │       ├── screens/
+│   │       │   ├── booked_packages_screen.dart
+│   │       │   ├── packages_details_screen.dart
+│   │       │   └── packages_screen.dart
+│   │       ├── widgets/
+│   │           ├── book_package_form.dart
+│   │           ├── package_header.dart
+│   │           └── packages_widget.dart
+│   ├── purchase_request/
+│   │   ├── controller/
+│   │   │   ├── purchase_request_cubit.dart
+│   │   │   └── purchase_request_state.dart
+│   │   ├── data/
+│   │   │   ├── enums/
+│   │   │   │   ├── client_type.dart
+│   │   │   │   ├── customer_type.dart
+│   │   │   │   ├── gender_enum.dart
+│   │   │   │   ├── jops_enum.dart
+│   │   │   │   ├── license_status_enum.dart
+│   │   │   │   ├── obligations_type_enum.dart
+│   │   │   │   ├── payment_enum.dart
+│   │   │   │   ├── salary_receipt_enum.dart
+│   │   │   │   ├── selection_enum.dart
+│   │   │   │   └── working_period_enum.dart
+│   │   │   ├── models/
+│   │   │   │   ├── car_order_response.dart
+│   │   │   │   ├── car_order_response.g.dart
+│   │   │   │   ├── order_car_model.dart
+│   │   │   │   ├── order_car_model.g.dart
+│   │   │   │   ├── request_car_model.dart
+│   │   │   │   └── request_car_model.g.dart
+│   │   │   ├── repository/
+│   │   │       ├── purchase_request_repository.dart
+│   │   │       └── purchase_request_repository.g.dart
+│   │   ├── view/
+│   │       ├── screens/
+│   │       │   ├── complete_persons_purchase_request.dart
+│   │       │   └── purchase_request_screen.dart
+│   │       ├── widgets/
+│   │           ├── companies_purchase_request_form.dart
+│   │           └── persons_purchase_request_form.dart
+│   ├── splash/
+│       └── splash_screen.dart
+├── firebase_options.dart
+├── main.dart
+└── my_app.dart

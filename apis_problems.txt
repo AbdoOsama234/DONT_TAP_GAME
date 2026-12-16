@@ -1,0 +1,111 @@
+1- General Settings:
+    Any Api must has this response shape:
+    {
+    "status": true,
+    "message": "تم إنشاء الحساب بنجاح",
+    "result": "some data"
+    }
+    Any UnAuthenticated User make status code 200 and Return this response :
+    {
+        "status": false,
+        "message": "Unauthenticated message",
+        "result": null
+    }
+
+2- Register (/api/site/auth/register):
+    if the number used before or password is to short return this response:
+    {
+        "message": "قيمة حقل الهاتف مُستخدمة من قبل. (و 2 أخطاء إضافية)",
+        "errors": {
+            "phone": [
+                "قيمة حقل الهاتف مُستخدمة من قبل."
+            ],
+            "password": [
+                "حقل التأكيد غير مُطابق للحقل كلمة المرور.",
+                "يجب أن يكون طول نص حقل كلمة المرور على الأقل 8 حروفٍ/حرفًا."
+            ]
+        }
+    }
+    but it must be like with the custom response shape:
+    {
+        "status": false,
+        "message": "رقم الهاتف بالفعل مسجل لدينا",
+        "result": null
+    }
+3- logout api (/api/site/auth/logout):
+    if the user is not authenticated return this response:
+    {
+        "message": "Unauthenticated."
+    }
+    it must be like this with the custom response shape:
+    {
+        "status": false,
+        "message": "أنت غير مسجل",
+        "result": null
+    }
+    
+4- Show my profile (/api/site/auth/me):
+    if the user is not authenticated return this response:
+    {
+        "message": "Unauthenticated."
+    }
+    it always return this response even if the user is authenticated :
+    {
+        "status": false,
+        "message": "أنت غير مسجل",
+        "result": null
+    }
+5- Update my profile (/api/site/auth/me):
+    if the user is not authenticated return this response:
+    {
+        "message": "Unauthenticated."
+    }
+    it always return this response even if the user is authenticated :
+    {
+        "status": false,
+        "message": "أنت غير مسجل",
+        "result": null
+    }
+
+
+To Order Car this is the requrements:
+we need an api that take all this valuse
+
+String? userId;
+String? customerType;(افراد-شركات)
+String? requestTypeId (cash-lone-5050);
+String? requestFrom;(mobile,web,chat,...)
+String? carId;
+int? brandId;
+int? categoryId;
+int? modelsId;
+String? colorId;
+String? carName;(سياره اخري)
+String? phone;
+String? name;
+String? email;
+String? city;
+String? age;
+String? clientType;(سعودي او مقيم)
+String? gender;
+String? job(حكومي او عسكري اوغيره);
+String? jobPeriod;(شهر شهرين او اكثر)
+String? registeredInsurance;(هل لديك تامين ساري ؟ نعم او لا)
+String? methodOfReceipt;(كيفيه استلام الراتب ؟ من البنك او كاش)
+String? bankId;
+String? amountOfSalary;
+String? obligations;(هل لديك التزامات ؟ نعم او لا)
+String? obligationsType;(الالتزامات :بنك,ايجار ,سياره اخرى,تأمين ,اخري)
+String? obligationsValue;(قيمة الالتزامات الشهريه)
+String? visa;
+int? visaValue;
+String? tamar;
+int? tamarValue;
+String? tabbi;
+int? tabbiValue;
+String? license;(هل لديك رخصه ؟ نعم او لا)
+String? licenseAvailable;(هل الرخصه ساريه ؟ نعم او لا)
+String? trafficViolation;(هل لديك مخالفات مرور ؟ نعم او لا)
+String? trafficViolationValue;(قيمة مخالفات المرور)
+String? carsNumber;(عدد السيارات للشراء )
+String? year;(سنه صنع السياره)

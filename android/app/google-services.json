@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "168126034291",
+    "project_id": "dont-tap-game-cccd6",
+    "storage_bucket": "dont-tap-game-cccd6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:168126034291:android:4896df98be75b84e391506",
+        "android_client_info": {
+          "package_name": "com.abdo.donttap"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAU6BR_XhZgngldBJc2AdOqyiz3pbuIwoU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
