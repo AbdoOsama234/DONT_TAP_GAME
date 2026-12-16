@@ -46,6 +46,36 @@ enum ChallengeType {
   shakePhone,
   tiltPhone,
   reversedInstruction,
+  colorSwap,
+  doubleTrouble,
+  noMistake,
+  speedRush,
+  survival,
+  distraction,
+  randomChaos,
+}
+
+enum LevelZone {
+  beginner,
+  speed,
+  brain,
+  chaos,
+  expert;
+
+  String get title {
+    switch (this) {
+      case LevelZone.beginner:
+        return 'Beginner';
+      case LevelZone.speed:
+        return 'Speed';
+      case LevelZone.brain:
+        return 'Brain';
+      case LevelZone.chaos:
+        return 'Chaos';
+      case LevelZone.expert:
+        return 'Expert';
+    }
+  }
 }
 
 enum TiltDirection { left, right }

@@ -29,6 +29,9 @@ class GameRoundActive extends GameState {
   final int streak;
   final int difficulty;
   final bool sensorUnavailable;
+  final bool hasShield;
+  final bool isTimeFrozen;
+  final String? activeHint;
 
   GameRoundActive({
     required this.mode,
@@ -40,7 +43,16 @@ class GameRoundActive extends GameState {
     required this.streak,
     required this.difficulty,
     required this.sensorUnavailable,
+    this.hasShield = false,
+    this.isTimeFrozen = false,
+    this.activeHint,
   });
+}
+
+class GamePowerUpNotice extends GameState {
+  final String message;
+  final bool isError;
+  GamePowerUpNotice({required this.message, this.isError = false});
 }
 
 class GamePausedState extends GameState {

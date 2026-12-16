@@ -4,10 +4,13 @@ import 'package:dont_tap/core/services/monetization_service.dart';
 import 'package:dont_tap/core/services/sensor_service.dart';
 import 'package:dont_tap/core/services/sound_service.dart';
 import 'package:dont_tap/data/storage/local/app_prefs.dart';
+import 'package:dont_tap/features/achievements/data/achievement_service.dart';
 import 'package:dont_tap/features/daily_challenge/controller/daily_challenge_cubit.dart';
+import 'package:dont_tap/features/daily_challenge/data/daily_mission_service.dart';
 import 'package:dont_tap/features/game/domain/engine/challenge_validator.dart';
 import 'package:dont_tap/features/game/domain/engine/game_engine.dart';
 import 'package:dont_tap/features/game/domain/engine/level_catalog.dart';
+import 'package:dont_tap/features/game/domain/entities/economy_config.dart';
 import 'package:dont_tap/features/game/domain/entities/game_enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,6 +24,8 @@ class GameCubit extends Cubit<GameState> {
   final SoundService _soundService;
   final SensorService _sensorService;
   final MonetizationService _monetizationService;
+  final DailyMissionService _missionService;
+  final AchievementService _achievementService;
   final GameEngine _engine = GameEngine();
 
   GameCubit(
@@ -28,6 +33,8 @@ class GameCubit extends Cubit<GameState> {
     this._soundService,
     this._sensorService,
     this._monetizationService,
+    this._missionService,
+    this._achievementService,
   ) : super(GameInitial());
 
   static GameCubit get(BuildContext context) => context.read<GameCubit>();
@@ -37,18 +44,29 @@ class GameCubit extends Cubit<GameState> {
   Timer? _roundTimer;
   Timer? _transitionTimer;
   Timer? _memorizeTimer;
+  Timer? _freezeTimer;
   StreamSubscription<GameSensorAction>? _sensorSubscription;
 
   bool _isPaused = false;
   bool _isResolvingRound = false;
   bool _isMemorizing = false;
   bool _sensorUnavailable = false;
+  bool _hasShield = false;
+  bool _isTimeFrozen = false;
+  bool _powerUpUsedThisRound = false;
+  bool _powerUpUsedThisSession = false;
+  String? _activeHint;
   int _remainingMs = 0;
   int _totalMs = 1;
   int _lastTickSecond = -1;
   int _persistedCoinsForSession = 0;
 
   int get totalMs => _totalMs;
+  int get coins => _prefs.coins;
+  bool get hasShield => _hasShield;
+  bool get isTimeFrozen => _isTimeFrozen;
+  String? get activeHint => _activeHint;
+  int powerUpCount(PowerUpType type) => _prefs.getPowerUpCount(type.id);
   String get selectedSkin => _prefs.selectedSkin;
   String get selectedTheme => _prefs.selectedTheme;
   String get selectedEffect => _prefs.selectedEffect;
@@ -61,6 +79,11 @@ class GameCubit extends Cubit<GameState> {
     _cancelAllTimersAndSensors();
     _isPaused = false;
     _isResolvingRound = false;
+    _hasShield = false;
+    _isTimeFrozen = false;
+    _powerUpUsedThisRound = false;
+    _powerUpUsedThisSession = false;
+    _activeHint = null;
     _persistedCoinsForSession = 0;
 
     _engine.startSession(mode: mode, levelNumber: levelNumber);
@@ -76,6 +99,9 @@ class GameCubit extends Cubit<GameState> {
     _cancelAllTimersAndSensors();
     _isResolvingRound = false;
     _sensorUnavailable = false;
+    _isTimeFrozen = false;
+    _powerUpUsedThisRound = false;
+    _activeHint = null;
     final snap = _engine.snapshot;
     final challenge = snap.currentChallenge;
 
@@ -125,13 +151,8 @@ class GameCubit extends Cubit<GameState> {
     });
   }
 
-  void _activatePlayableRound(GameSessionSnapshot snap) {
-    _isMemorizing = false;
-
-    if (snap.currentChallenge.isSensorChallenge) {
-      _subscribeSensor();
-    }
-
+  void _emitRoundActive() {
+    final snap = _engine.snapshot;
     emit(
       GameRoundActive(
         mode: snap.mode,
@@ -143,9 +164,21 @@ class GameCubit extends Cubit<GameState> {
         streak: snap.streak,
         difficulty: snap.difficulty,
         sensorUnavailable: _sensorUnavailable,
+        hasShield: _hasShield,
+        isTimeFrozen: _isTimeFrozen,
+        activeHint: _activeHint,
       ),
     );
+  }
 
+  void _activatePlayableRound(GameSessionSnapshot snap) {
+    _isMemorizing = false;
+
+    if (snap.currentChallenge.isSensorChallenge) {
+      _subscribeSensor();
+    }
+
+    _emitRoundActive();
     _startCountdownTimer();
   }
 
@@ -196,7 +229,7 @@ class GameCubit extends Cubit<GameState> {
     _roundTimer?.cancel();
     const stepMs = 50;
     _roundTimer = Timer.periodic(const Duration(milliseconds: stepMs), (timer) {
-      if (_isPaused || _isResolvingRound || isClosed) return;
+      if (_isPaused || _isResolvingRound || _isTimeFrozen || isClosed) return;
       _remainingMs = (_remainingMs - stepMs).clamp(0, _totalMs);
       remainingMsNotifier.value = _remainingMs;
 
@@ -249,29 +282,36 @@ class GameCubit extends Cubit<GameState> {
     GameButtonColor? tappedColor,
   }) {
     if (result.outcome == RoundOutcome.inProgress) {
-      final snap = _engine.snapshot;
-      emit(
-        GameRoundActive(
-          mode: snap.mode,
-          levelConfig: snap.levelConfig,
-          challenge: snap.currentChallenge,
-          progress: snap.progress,
-          round: snap.round,
-          score: snap.score,
-          streak: snap.streak,
-          difficulty: snap.difficulty,
-          sensorUnavailable: _sensorUnavailable,
-        ),
-      );
+      _emitRoundActive();
+      return;
+    }
+
+    final snap = _engine.snapshot;
+    final isSuccess = result.outcome == RoundOutcome.success;
+
+    if (!isSuccess && _hasShield) {
+      _hasShield = false;
+      _engine.absorbMistakeWithShield();
+      _soundService
+        ..playSound(GameSoundType.tick)
+        ..vibrateLight();
+      _emitRoundActive();
       return;
     }
 
     _isResolvingRound = true;
     _cancelAllTimersAndSensors();
 
-    final snap = _engine.snapshot;
-    final isSuccess = result.outcome == RoundOutcome.success;
     if (isSuccess) {
+      _prefs.incrementRoundsWon();
+      _missionService.recordRoundWin(
+        currentStreak: snap.streak,
+        currentScore: snap.score,
+      );
+      _achievementService.recordRoundMetrics(
+        streak: snap.streak,
+        endlessRound: snap.mode == GameMode.endless ? snap.round : 0,
+      );
       _soundService
         ..playSound(
           snap.isLevelCompleted
@@ -370,6 +410,12 @@ class GameCubit extends Cubit<GameState> {
       await _prefs.markLevelCompleted(levelNum);
       await _prefs.setLevelStars(levelNum, snap.starsEarned);
       await _prefs.setLevelBestScore(levelNum, snap.score);
+      if (snap.starsEarned == 3) {
+        await _prefs.incrementPerfectLevels();
+      }
+      await _missionService.recordLevelComplete(
+        usedPowerUp: _powerUpUsedThisSession,
+      );
       if (levelNum < LevelCatalog.levels.length) {
         await _prefs.setUnlockedLevel(levelNum + 1);
       }
@@ -423,10 +469,99 @@ class GameCubit extends Cubit<GameState> {
     }
   }
 
+  Future<bool> activatePowerUp(PowerUpType type) async {
+    if (_isPaused || _isResolvingRound || _isMemorizing) return false;
+    if (_powerUpUsedThisRound && type != PowerUpType.shield) {
+      emit(
+        GamePowerUpNotice(
+          message: 'Only 1 power-up per round!',
+          isError: true,
+        ),
+      );
+      _emitRoundActive();
+      return false;
+    }
+    if (type == PowerUpType.shield && _hasShield) {
+      emit(GamePowerUpNotice(message: 'Shield already active!', isError: true));
+      _emitRoundActive();
+      return false;
+    }
+    if (type == PowerUpType.freezeTime && _isTimeFrozen) {
+      emit(
+        GamePowerUpNotice(message: 'Time is already frozen!', isError: true),
+      );
+      _emitRoundActive();
+      return false;
+    }
+
+    final hadInInventory = await _prefs.consumePowerUp(type.id);
+    if (!hadInInventory) {
+      if (_prefs.coins < type.cost) {
+        _soundService.playSound(GameSoundType.error);
+        emit(
+          GamePowerUpNotice(
+            message: 'Not enough coins (${type.cost} needed)!',
+            isError: true,
+          ),
+        );
+        _emitRoundActive();
+        return false;
+      }
+      await _prefs.spendCoins(type.cost);
+    }
+
+    _powerUpUsedThisSession = true;
+    if (type != PowerUpType.shield) {
+      _powerUpUsedThisRound = true;
+    }
+    _soundService
+      ..playSound(GameSoundType.coin)
+      ..vibrateSuccess();
+
+    switch (type) {
+      case PowerUpType.extraTime:
+        _totalMs += EconomyConfig.extraTimeMs;
+        _remainingMs += EconomyConfig.extraTimeMs;
+        remainingMsNotifier.value = _remainingMs;
+      case PowerUpType.freezeTime:
+        _isTimeFrozen = true;
+        _freezeTimer?.cancel();
+        _freezeTimer = Timer(
+          const Duration(milliseconds: EconomyConfig.freezeTimeMs),
+          () {
+            _isTimeFrozen = false;
+            if (!isClosed && !_isResolvingRound && !_isPaused) {
+              _emitRoundActive();
+            }
+          },
+        );
+      case PowerUpType.shield:
+        _hasShield = true;
+      case PowerUpType.skipChallenge:
+        _engine.skipCurrentChallenge();
+        _beginCurrentChallenge();
+        return true;
+      case PowerUpType.hint:
+        final ch = _engine.snapshot.currentChallenge;
+        if (ch.succeedsOnTimeout) {
+          _activeHint = 'Hint: Do NOT touch anything!';
+        } else if (ch.targetColors.isNotEmpty) {
+          _activeHint =
+              'Hint: Target is ${ch.targetColors.map((c) => c.label).join(', ')}';
+        } else {
+          _activeHint = 'Hint: Follow the motion prompt!';
+        }
+    }
+
+    _emitRoundActive();
+    return true;
+  }
+
   void _cancelAllTimersAndSensors() {
     _roundTimer?.cancel();
     _transitionTimer?.cancel();
     _memorizeTimer?.cancel();
+    _freezeTimer?.cancel();
     _sensorSubscription?.cancel();
     _sensorSubscription = null;
     _sensorService.stopListening();

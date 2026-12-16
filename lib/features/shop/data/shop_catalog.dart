@@ -1,8 +1,61 @@
 import 'package:dont_tap/core/app_colors.dart';
+import 'package:dont_tap/features/game/domain/entities/economy_config.dart';
 import 'package:flutter/material.dart';
 import 'models/shop_item_model.dart';
 
 class ShopCatalog {
+  static const List<ShopItemModel> powerUps = [
+    ShopItemModel(
+      id: 'extraTime',
+      name: 'Extra Time',
+      description: 'Adds 2 seconds to the current round.',
+      price: EconomyConfig.extraTimeCost,
+      category: ShopCategory.powerUp,
+      previewPrimary: AppColors.neonCyan,
+      previewSecondary: AppColors.gameBlue,
+      icon: Icons.more_time_rounded,
+    ),
+    ShopItemModel(
+      id: 'freezeTime',
+      name: 'Freeze Time',
+      description: 'Freezes the countdown for 2 seconds.',
+      price: EconomyConfig.freezeTimeCost,
+      category: ShopCategory.powerUp,
+      previewPrimary: AppColors.gameBlue,
+      previewSecondary: AppColors.purpleAccent,
+      icon: Icons.ac_unit_rounded,
+    ),
+    ShopItemModel(
+      id: 'shield',
+      name: 'Shield',
+      description: 'Protects you from one incorrect action.',
+      price: EconomyConfig.shieldCost,
+      category: ShopCategory.powerUp,
+      previewPrimary: AppColors.gameGreen,
+      previewSecondary: AppColors.neonCyan,
+      icon: Icons.shield_rounded,
+    ),
+    ShopItemModel(
+      id: 'skipChallenge',
+      name: 'Skip Challenge',
+      description: 'Replaces the current challenge with a new one.',
+      price: EconomyConfig.skipChallengeCost,
+      category: ShopCategory.powerUp,
+      previewPrimary: AppColors.orange,
+      previewSecondary: AppColors.gameRed,
+      icon: Icons.skip_next_rounded,
+    ),
+    ShopItemModel(
+      id: 'hint',
+      name: 'Hint',
+      description: 'Shows a helpful hint without auto-completing.',
+      price: EconomyConfig.hintCost,
+      category: ShopCategory.powerUp,
+      previewPrimary: AppColors.neonGold,
+      previewSecondary: AppColors.orange,
+      icon: Icons.lightbulb_rounded,
+    ),
+  ];
   static const List<ShopItemModel> skins = [
     ShopItemModel(
       id: 'classic',

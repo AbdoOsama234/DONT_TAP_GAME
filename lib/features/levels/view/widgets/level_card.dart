@@ -95,7 +95,7 @@ class LevelCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          level.name.tr(),
+                          _localizedLevelName(level),
                           style: AppTextStyle.smallHeadline.copyWith(
                             color: isUnlocked
                                 ? AppColors.textMain
@@ -139,7 +139,7 @@ class LevelCard extends StatelessWidget {
                       }),
                       const Spacer(),
                       Text(
-                        '${level.requiredRounds} Rounds • +${level.coinReward}c',
+                        '${level.requiredRounds} ${'Rounds'.tr()} • +${level.coinReward} ${'Coins'.tr()}',
                         style: AppTextStyle.smallHint.copyWith(
                           fontSize: 10,
                           color: isUnlocked
@@ -157,5 +157,11 @@ class LevelCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _localizedLevelName(LevelConfig level) {
+    final translated = level.name.tr();
+    if (translated != level.name) return translated;
+    return '${level.zone.title.tr()} ${'Stage'.tr()} ${level.levelNumber}';
   }
 }

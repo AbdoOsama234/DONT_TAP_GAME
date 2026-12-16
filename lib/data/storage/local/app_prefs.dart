@@ -37,6 +37,17 @@ class AppPreferences {
   static const String _dailyClaimedDateKey = 'daily_claimed_date';
   static const String _dailyStreakKey = 'daily_streak';
 
+  // Power-ups, Daily Missions & Achievements keys
+  static const String _powerUpCountsKey = 'power_up_counts';
+  static const String _dailyMissionsDateKey = 'daily_missions_date';
+  static const String _dailyMissionsProgressKey = 'daily_missions_progress';
+  static const String _dailyMissionsClaimedKey = 'daily_missions_claimed';
+  static const String _achievementsProgressKey = 'achievements_progress';
+  static const String _achievementsClaimedKey = 'achievements_claimed';
+  static const String _totalCoinsEarnedKey = 'total_coins_earned';
+  static const String _totalRoundsWonKey = 'total_rounds_won';
+  static const String _totalPerfectLevelsKey = 'total_perfect_levels';
+
   final SharedPreferences _sharedPreferences;
 
   AppPreferences(this._sharedPreferences);
@@ -88,6 +99,19 @@ class AppPreferences {
   Future<void> addCoins(int amount) async {
     if (amount <= 0) return;
     await setCoins(coins + amount);
+    await _putData(_totalCoinsEarnedKey, totalCoinsEarned + amount);
+  }
+
+  int get totalCoinsEarned => _getData(_totalCoinsEarnedKey, 0);
+  int get totalRoundsWon => _getData(_totalRoundsWonKey, 0);
+  Future<void> incrementRoundsWon([int count = 1]) async {
+    if (count <= 0) return;
+    await _putData(_totalRoundsWonKey, totalRoundsWon + count);
+  }
+
+  int get totalPerfectLevels => _getData(_totalPerfectLevelsKey, 0);
+  Future<void> incrementPerfectLevels() async {
+    await _putData(_totalPerfectLevelsKey, totalPerfectLevels + 1);
   }
 
   Future<bool> spendCoins(int amount) async {
@@ -255,5 +279,102 @@ class AppPreferences {
   int get dailyStreak => _getData(_dailyStreakKey, 0);
   Future<void> setDailyStreak(int streak) async {
     await _putData(_dailyStreakKey, streak);
+  }
+
+  // Power-Up Inventory
+  Map<String, int> get powerUpCounts {
+    final raw = _sharedPreferences.getString(_powerUpCountsKey);
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return decoded.map((k, v) => MapEntry(k, (v as num).toInt()));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  int getPowerUpCount(String id) => powerUpCounts[id] ?? 0;
+
+  Future<void> addPowerUp(String id, [int count = 1]) async {
+    if (count <= 0) return;
+    final current = powerUpCounts;
+    current[id] = (current[id] ?? 0) + count;
+    await _putData(_powerUpCountsKey, jsonEncode(current));
+  }
+
+  Future<bool> consumePowerUp(String id) async {
+    final current = powerUpCounts;
+    final count = current[id] ?? 0;
+    if (count <= 0) return false;
+    current[id] = count - 1;
+    await _putData(_powerUpCountsKey, jsonEncode(current));
+    return true;
+  }
+
+  // Daily Missions
+  String get dailyMissionsDate => _getData(_dailyMissionsDateKey, '');
+  Future<void> setDailyMissionsDate(String dateKey) async {
+    await _putData(_dailyMissionsDateKey, dateKey);
+  }
+
+  Map<String, int> get dailyMissionsProgress {
+    final raw = _sharedPreferences.getString(_dailyMissionsProgressKey);
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return decoded.map((k, v) => MapEntry(k, (v as num).toInt()));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> setDailyMissionsProgress(Map<String, int> progress) async {
+    await _putData(_dailyMissionsProgressKey, jsonEncode(progress));
+  }
+
+  Set<String> get dailyMissionsClaimed {
+    return (_sharedPreferences.getStringList(_dailyMissionsClaimedKey) ?? [])
+        .toSet();
+  }
+
+  Future<void> markDailyMissionClaimed(String missionId) async {
+    final current = dailyMissionsClaimed..add(missionId);
+    await _putData(_dailyMissionsClaimedKey, current.toList());
+  }
+
+  Future<void> resetDailyMissions(String newDateKey) async {
+    await setDailyMissionsDate(newDateKey);
+    await _putData(_dailyMissionsProgressKey, jsonEncode(<String, int>{}));
+    await _putData(_dailyMissionsClaimedKey, <String>[]);
+  }
+
+  // Achievements
+  Map<String, int> get achievementsProgress {
+    final raw = _sharedPreferences.getString(_achievementsProgressKey);
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return decoded.map((k, v) => MapEntry(k, (v as num).toInt()));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> setAchievementProgress(String id, int value) async {
+    final current = achievementsProgress;
+    if (value > (current[id] ?? 0)) {
+      current[id] = value;
+      await _putData(_achievementsProgressKey, jsonEncode(current));
+    }
+  }
+
+  Set<String> get achievementsClaimed {
+    return (_sharedPreferences.getStringList(_achievementsClaimedKey) ?? [])
+        .toSet();
+  }
+
+  Future<void> markAchievementClaimed(String id) async {
+    final current = achievementsClaimed..add(id);
+    await _putData(_achievementsClaimedKey, current.toList());
   }
 }

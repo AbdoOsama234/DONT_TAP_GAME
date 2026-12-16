@@ -32,6 +32,8 @@ class ShopCubit extends Cubit<ShopState> {
 
   List<ShopItemModel> get currentItems {
     switch (selectedCategory) {
+      case ShopCategory.powerUp:
+        return ShopCatalog.powerUps;
       case ShopCategory.skin:
         return ShopCatalog.skins;
       case ShopCategory.theme:
@@ -41,8 +43,15 @@ class ShopCubit extends Cubit<ShopState> {
     }
   }
 
+  int inventoryCount(ShopItemModel item) {
+    if (item.category != ShopCategory.powerUp) return 0;
+    return _prefs.getPowerUpCount(item.id);
+  }
+
   bool isOwned(ShopItemModel item) {
     switch (item.category) {
+      case ShopCategory.powerUp:
+        return false; // Consumables can be purchased multiple times
       case ShopCategory.skin:
         return _prefs.purchasedSkins.contains(item.id);
       case ShopCategory.theme:
@@ -54,6 +63,8 @@ class ShopCubit extends Cubit<ShopState> {
 
   bool isEquipped(ShopItemModel item) {
     switch (item.category) {
+      case ShopCategory.powerUp:
+        return false;
       case ShopCategory.skin:
         return _prefs.selectedSkin == item.id;
       case ShopCategory.theme:
@@ -92,6 +103,8 @@ class ShopCubit extends Cubit<ShopState> {
     }
 
     switch (item.category) {
+      case ShopCategory.powerUp:
+        await _prefs.addPowerUp(item.id);
       case ShopCategory.skin:
         await _prefs.addPurchasedSkin(item.id);
       case ShopCategory.theme:
@@ -99,7 +112,9 @@ class ShopCubit extends Cubit<ShopState> {
       case ShopCategory.effect:
         await _prefs.addPurchasedEffect(item.id);
     }
-    await _equip(item);
+    if (item.category != ShopCategory.powerUp) {
+      await _equip(item);
+    }
     await _soundService.playSound(GameSoundType.coin);
     await _soundService.vibrateSuccess();
     emit(ShopPurchaseSuccess(itemName: item.name));
@@ -107,6 +122,8 @@ class ShopCubit extends Cubit<ShopState> {
 
   Future<void> _equip(ShopItemModel item) async {
     switch (item.category) {
+      case ShopCategory.powerUp:
+        break;
       case ShopCategory.skin:
         await _prefs.setSelectedSkin(item.id);
       case ShopCategory.theme:

@@ -108,17 +108,23 @@ class _ShopView extends StatelessWidget {
                   child: Row(
                     children: [
                       _CategoryTab(
+                        label: 'Power-Ups'.tr(),
+                        selected: cubit.selectedCategory == ShopCategory.powerUp,
+                        onTap: () => cubit.selectCategory(ShopCategory.powerUp),
+                      ),
+                      const SizedBox(width: 8),
+                      _CategoryTab(
                         label: 'Skins'.tr(),
                         selected: cubit.selectedCategory == ShopCategory.skin,
                         onTap: () => cubit.selectCategory(ShopCategory.skin),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       _CategoryTab(
                         label: 'Themes'.tr(),
                         selected: cubit.selectedCategory == ShopCategory.theme,
                         onTap: () => cubit.selectCategory(ShopCategory.theme),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       _CategoryTab(
                         label: 'Effects'.tr(),
                         selected: cubit.selectedCategory == ShopCategory.effect,

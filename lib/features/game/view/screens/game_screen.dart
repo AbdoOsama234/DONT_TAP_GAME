@@ -7,6 +7,7 @@ import 'package:dont_tap/features/game/controller/game_cubit.dart';
 import 'package:dont_tap/features/game/controller/game_state.dart';
 import 'package:dont_tap/features/game/domain/engine/challenge_validator.dart';
 import 'package:dont_tap/features/game/domain/entities/challenge.dart';
+import 'package:dont_tap/features/game/domain/entities/economy_config.dart';
 import 'package:dont_tap/features/game/domain/entities/game_enums.dart';
 import 'package:dont_tap/features/game/domain/entities/level_config.dart';
 import 'package:dont_tap/features/game/view/screens/pause_screen.dart';
@@ -108,7 +109,16 @@ class _GameView extends StatelessWidget {
       },
       child: BlocListener<GameCubit, GameState>(
         listener: (context, state) {
-          if (state is GameOverState) {
+          if (state is GamePowerUpNotice) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                duration: const Duration(milliseconds: 1400),
+                backgroundColor:
+                    state.isError ? AppColors.gameRed : AppColors.gameGreen,
+              ),
+            );
+          } else if (state is GameOverState) {
             _openGameOver(context, state);
           } else if (state is GameLevelCompletedState) {
             Navigator.pushReplacementNamed(
@@ -212,7 +222,42 @@ class _GameView extends StatelessWidget {
                                       cubit.triggerFallbackSensorAction,
                                 ),
                               ],
-                              const SizedBox(height: 16),
+                              if (cubit.activeHint != null) ...[
+                                const SizedBox(height: 8),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.neonGold.withValues(
+                                      alpha: 0.16,
+                                    ),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: AppColors.neonGold,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    cubit.activeHint!,
+                                    textAlign: TextAlign.center,
+                                    style: AppTextStyle.smallBody.copyWith(
+                                      color: AppColors.neonGold,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 12),
+                              _PowerUpBar(
+                                cubit: cubit,
+                                enabled:
+                                    !isMemorizing &&
+                                    feedback == null &&
+                                    !cubit.isPaused,
+                              ),
+                              const SizedBox(height: 12),
                               Expanded(
                                 child: Builder(
                                   builder: (context) {
@@ -376,6 +421,81 @@ class _SensorBanner extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _PowerUpBar extends StatelessWidget {
+  final GameCubit cubit;
+  final bool enabled;
+
+  const _PowerUpBar({required this.cubit, required this.enabled});
+
+  IconData _iconFor(PowerUpType type) {
+    switch (type) {
+      case PowerUpType.extraTime:
+        return Icons.more_time_rounded;
+      case PowerUpType.freezeTime:
+        return Icons.ac_unit_rounded;
+      case PowerUpType.shield:
+        return Icons.shield_rounded;
+      case PowerUpType.skipChallenge:
+        return Icons.skip_next_rounded;
+      case PowerUpType.hint:
+        return Icons.lightbulb_rounded;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: PowerUpType.values.map((type) {
+        final count = cubit.powerUpCount(type);
+        final isActive = (type == PowerUpType.shield && cubit.hasShield) ||
+            (type == PowerUpType.freezeTime && cubit.isTimeFrozen);
+        return Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: GestureDetector(
+              onTap: enabled ? () => cubit.activatePowerUp(type) : null,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: isActive
+                      ? AppColors.neonCyan.withValues(alpha: 0.22)
+                      : AppColors.cardSurface.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: isActive
+                        ? AppColors.neonCyan
+                        : Colors.white.withValues(alpha: 0.1),
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _iconFor(type),
+                      size: 18,
+                      color: isActive ? AppColors.neonCyan : AppColors.neonGold,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      count > 0 ? 'x$count' : '${type.cost}c',
+                      style: AppTextStyle.smallHint.copyWith(
+                        fontSize: 9.5,
+                        color: count > 0 ? AppColors.gameGreen : AppColors.textSub,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

@@ -46,6 +46,27 @@ class ChallengeLocalizer {
           final color = challenge.forbiddenColors.first.label.tr();
           return 'اضغط $color!';
         }
+      case ChallengeType.colorSwap:
+        final color = challenge.targetColors.first.label.tr();
+        return 'اضغط $color!';
+      case ChallengeType.doubleTrouble:
+        final colors =
+            challenge.targetColors.map((e) => e.label.tr()).toList();
+        return 'اضغط ${colors.join(' و ')}!';
+      case ChallengeType.noMistake:
+        final color = challenge.targetColors.first.label.tr();
+        return 'دقة عالية: اضغط $color!';
+      case ChallengeType.speedRush:
+        final color = challenge.targetColors.first.label.tr();
+        return 'أسرع! اضغط $color ${challenge.requiredCount} مرات!';
+      case ChallengeType.survival:
+        return 'اصمد! لا تلمس الشاشة!';
+      case ChallengeType.distraction:
+        final target = challenge.targetColors.first.label.tr();
+        return 'تجاهل التشتيت واضغط $target!';
+      case ChallengeType.randomChaos:
+        final target = challenge.targetColors.first.label.tr();
+        return 'فوضى: اضغط $target!';
     }
   }
 
@@ -81,6 +102,21 @@ class ChallengeLocalizer {
           return 'معكوس! افعل العكس — اضغط $color';
         }
         return 'معكوس! افعل العكس — اضغط لوناً آخر';
+      case ChallengeType.colorSwap:
+        final color = challenge.targetColors.first.label.tr();
+        return 'تبديل الألوان! ابحث عن $color';
+      case ChallengeType.doubleTrouble:
+        return 'اضغط اللونين المطلوبين قبل انتهاء الوقت';
+      case ChallengeType.noMistake:
+        return 'ممنوع الخطأ — وقت ضيق جداً!';
+      case ChallengeType.speedRush:
+        return 'اضغط بأقصى سرعة ممكنة!';
+      case ChallengeType.survival:
+        return 'لا تلمس أي شيء حتى ينتهي المؤقت';
+      case ChallengeType.distraction:
+        return 'لا تنخدع باللون المشتت!';
+      case ChallengeType.randomChaos:
+        return 'ترتيب متبدل ولون خادع!';
     }
   }
 }

@@ -16,8 +16,11 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 import '../../data/storage/local/app_prefs.dart' as _i74;
+import '../../features/achievements/data/achievement_service.dart' as _i801;
 import '../../features/daily_challenge/controller/daily_challenge_cubit.dart'
     as _i701;
+import '../../features/daily_challenge/data/daily_mission_service.dart'
+    as _i802;
 import '../../features/game/controller/game_cubit.dart' as _i811;
 import '../../features/levels/controller/level_cubit.dart' as _i512;
 import '../../features/settings/controller/settings_cubit.dart' as _i614;
@@ -54,6 +57,18 @@ Future<_i174.GetIt> $initGetIt(
   gh.singleton<_i311.MonetizationService>(
     () => _i311.LocalMonetizationService(gh<_i74.AppPreferences>()),
   );
+  gh.singleton<_i802.DailyMissionService>(
+    () => _i802.DailyMissionService(
+      gh<_i74.AppPreferences>(),
+      gh<_i104.SoundService>(),
+    ),
+  );
+  gh.singleton<_i801.AchievementService>(
+    () => _i801.AchievementService(
+      gh<_i74.AppPreferences>(),
+      gh<_i104.SoundService>(),
+    ),
+  );
   gh.factory<_i512.LevelCubit>(
     () => _i512.LevelCubit(gh<_i74.AppPreferences>()),
   );
@@ -79,6 +94,8 @@ Future<_i174.GetIt> $initGetIt(
       gh<_i104.SoundService>(),
       gh<_i211.SensorService>(),
       gh<_i311.MonetizationService>(),
+      gh<_i802.DailyMissionService>(),
+      gh<_i801.AchievementService>(),
     ),
   );
   return getIt;

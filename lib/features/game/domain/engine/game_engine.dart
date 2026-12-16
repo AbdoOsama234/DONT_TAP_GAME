@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:dont_tap/core/services/sensor_service.dart';
 
 import '../entities/challenge.dart';
+import '../entities/economy_config.dart';
 import '../entities/game_enums.dart';
 import '../entities/level_config.dart';
 import 'challenge_generator.dart';
@@ -118,7 +119,13 @@ class GameEngine {
       round: _round,
       difficulty: currentDifficulty,
       allowedTypes: _levelConfig?.allowedTypes,
+      availableColors: _levelConfig?.availableColors ?? GameButtonColor.values,
     );
+  }
+
+  Challenge skipCurrentChallenge() {
+    _generateNextChallenge();
+    return _currentChallenge!;
   }
 
   GameSessionSnapshot get snapshot {
@@ -235,7 +242,10 @@ class GameEngine {
           : (speedRatio * 10).round();
       final streakBonus = (_streak - 1).clamp(0, 5) * 2;
       _score += challenge.scoreReward + speedBonus + streakBonus;
-      _coinsEarned += 2 + (_streak >= 3 ? 1 : 0);
+      _coinsEarned += EconomyConfig.roundSuccessCoins +
+          (_streak > 0 && _streak % EconomyConfig.streakMilestoneInterval == 0
+              ? EconomyConfig.streakMilestoneBonus
+              : 0);
       _totalRemainingTimeRatioSum += (speedRatio * 100).round();
 
       if (_levelConfig != null &&
@@ -243,6 +253,9 @@ class GameEngine {
           _score >= _levelConfig!.targetScore) {
         _isLevelCompleted = true;
         _coinsEarned += _levelConfig!.coinReward;
+        if (_calculateStars() == 3) {
+          _coinsEarned += EconomyConfig.perfectLevelBonusCoins;
+        }
       }
     } else if (result.outcome == RoundOutcome.failure) {
       _streak = 0;
@@ -268,5 +281,11 @@ class GameEngine {
       _generateNextChallenge();
     }
     return snapshot;
+  }
+
+  /// Used by Shield power-up to absorb one mistake without ending the run.
+  void absorbMistakeWithShield() {
+    _isGameOver = false;
+    _lastFeedback = 'Shield protected you!';
   }
 }

@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
-enum ShopCategory { skin, theme, effect }
+enum ShopCategory { powerUp, skin, theme, effect }
 
 class ShopItemModel extends Equatable {
   final String id;

@@ -1,4 +1,5 @@
 import 'package:dont_tap/core/strings_manager.dart';
+import 'package:dont_tap/features/achievements/view/screens/achievements_screen.dart';
 import 'package:dont_tap/features/daily_challenge/view/screens/daily_challenge_screen.dart';
 import 'package:dont_tap/features/game/domain/entities/game_enums.dart';
 import 'package:dont_tap/features/game/view/screens/game_screen.dart';
@@ -21,6 +22,7 @@ class Routes {
   static const String shopScreen = "/shopScreen";
   static const String settingsScreen = "/settingsScreen";
   static const String dailyChallengeScreen = "/dailyChallengeScreen";
+  static const String achievementsScreen = "/achievementsScreen";
 }
 
 class AppRouter {
@@ -57,6 +59,9 @@ class AppRouter {
 
       case Routes.dailyChallengeScreen:
         return MaterialPageRoute(builder: (_) => const DailyChallengeScreen());
+
+      case Routes.achievementsScreen:
+        return MaterialPageRoute(builder: (_) => const AchievementsScreen());
 
       default:
         return unDefinedRoute();

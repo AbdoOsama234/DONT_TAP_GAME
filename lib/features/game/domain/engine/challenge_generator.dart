@@ -6,20 +6,28 @@ import '../entities/game_enums.dart';
 class ChallengeGenerator {
   final Random _random;
   int _counter = 0;
+  ChallengeType? _lastType;
 
   ChallengeGenerator({Random? random}) : _random = random ?? Random();
 
   static const List<GameButtonColor> _allColors = GameButtonColor.values;
 
-  GameButtonColor _pickColor([GameButtonColor? exclude]) {
+  GameButtonColor _pickColor([
+    GameButtonColor? exclude,
+    List<GameButtonColor> poolColors = _allColors,
+  ]) {
     final pool = exclude == null
-        ? _allColors
-        : _allColors.where((c) => c != exclude).toList();
-    return pool[_random.nextInt(pool.length)];
+        ? poolColors
+        : poolColors.where((c) => c != exclude).toList();
+    final effectivePool = pool.isEmpty ? poolColors : pool;
+    return effectivePool[_random.nextInt(effectivePool.length)];
   }
 
-  Set<GameButtonColor> _otherColors(GameButtonColor excluded) {
-    return _allColors.where((c) => c != excluded).toSet();
+  Set<GameButtonColor> _otherColors(
+    GameButtonColor excluded, [
+    List<GameButtonColor> poolColors = _allColors,
+  ]) {
+    return poolColors.where((c) => c != excluded).toSet();
   }
 
   /// Base time limit scales down smoothly as difficulty increases (1..10).
@@ -61,14 +69,25 @@ class ChallengeGenerator {
     required int round,
     required int difficulty,
     List<ChallengeType>? allowedTypes,
+    List<GameButtonColor> availableColors = _allColors,
     ChallengeType? forceType,
   }) {
     final types = (allowedTypes != null && allowedTypes.isNotEmpty)
         ? allowedTypes
         : allowedTypesForEndless(round);
-    final chosenType = forceType ?? types[_random.nextInt(types.length)];
+    ChallengeType chosenType;
+    if (forceType != null) {
+      chosenType = forceType;
+    } else if (types.length > 1 && _lastType != null) {
+      final filtered = types.where((t) => t != _lastType).toList();
+      chosenType = filtered[_random.nextInt(filtered.length)];
+    } else {
+      chosenType = types[_random.nextInt(types.length)];
+    }
+    _lastType = chosenType;
     final clampedDiff = difficulty.clamp(1, 10);
     final id = 'ch_${round}_${++_counter}';
+    final colors = availableColors.isEmpty ? _allColors : availableColors;
 
     switch (chosenType) {
       case ChallengeType.tapSpecific:
@@ -261,6 +280,123 @@ class ChallengeGenerator {
             scoreReward: _rewardFor(clampedDiff, bonus: 10),
           );
         }
+
+      case ChallengeType.colorSwap:
+        final target = _pickColor(null, colors);
+        final swapDisplay = _pickColor(target, colors);
+        return Challenge(
+          id: id,
+          type: ChallengeType.colorSwap,
+          instruction: 'TAP ${target.label}!',
+          subtitle: 'COLOR SWAP! Buttons shuffled — find ${target.label}',
+          badgeText: 'COLOR SWAP',
+          displayColor: swapDisplay,
+          targetColors: {target},
+          forbiddenColors: _otherColors(target, colors),
+          timeLimitMs: _baseTimeMs(clampedDiff) + 400,
+          difficulty: clampedDiff,
+          scoreReward: _rewardFor(clampedDiff, bonus: 9),
+        );
+
+      case ChallengeType.doubleTrouble:
+        final first = _pickColor(null, colors);
+        final second = _pickColor(first, colors);
+        final forbidden = colors.where((c) => c != first && c != second).toSet();
+        return Challenge(
+          id: id,
+          type: ChallengeType.doubleTrouble,
+          instruction: 'TAP ${first.label} & ${second.label}!',
+          subtitle: 'Tap both target colors before time runs out',
+          badgeText: 'DOUBLE TROUBLE',
+          displayColor: _pickColor(first, colors),
+          targetColors: {first, second},
+          forbiddenColors: forbidden,
+          requiredCount: 2,
+          timeLimitMs: _baseTimeMs(clampedDiff) + 900,
+          difficulty: clampedDiff,
+          scoreReward: _rewardFor(clampedDiff, bonus: 11),
+        );
+
+      case ChallengeType.noMistake:
+        final target = _pickColor(null, colors);
+        return Challenge(
+          id: id,
+          type: ChallengeType.noMistake,
+          instruction: 'PRECISION: TAP ${target.label}!',
+          subtitle: 'Zero margin for error — strict timer!',
+          badgeText: 'NO MISTAKE',
+          displayColor: _pickColor(target, colors),
+          targetColors: {target},
+          forbiddenColors: _otherColors(target, colors),
+          timeLimitMs: (_baseTimeMs(clampedDiff) - 450).clamp(1500, 3400),
+          difficulty: clampedDiff,
+          scoreReward: _rewardFor(clampedDiff, bonus: 12),
+        );
+
+      case ChallengeType.speedRush:
+        final target = _pickColor(null, colors);
+        final requiredTaps = (5 + (clampedDiff ~/ 2)).clamp(5, 9);
+        return Challenge(
+          id: id,
+          type: ChallengeType.speedRush,
+          instruction: 'RUSH ${target.label} $requiredTaps TIMES!',
+          subtitle: 'Rapid fire! Tap as fast as you can',
+          badgeText: 'SPEED RUSH',
+          displayColor: target,
+          targetColors: {target},
+          requiredCount: requiredTaps,
+          timeLimitMs: 2900 + (requiredTaps * 200),
+          difficulty: clampedDiff,
+          scoreReward: _rewardFor(clampedDiff, bonus: 12),
+        );
+
+      case ChallengeType.survival:
+        final holdMs = (3500 - clampedDiff * 70).clamp(2400, 3500);
+        return Challenge(
+          id: id,
+          type: ChallengeType.survival,
+          instruction: 'SURVIVE! HANDS OFF!',
+          subtitle: 'Do not touch anything until the timer ends',
+          badgeText: 'SURVIVAL',
+          displayColor: GameButtonColor.red,
+          timeLimitMs: holdMs,
+          difficulty: clampedDiff,
+          scoreReward: _rewardFor(clampedDiff, bonus: 10),
+          succeedsOnTimeout: true,
+        );
+
+      case ChallengeType.distraction:
+        final target = _pickColor(null, colors);
+        final fakeColor = _pickColor(target, colors);
+        return Challenge(
+          id: id,
+          type: ChallengeType.distraction,
+          instruction: 'IGNORE ${fakeColor.label} — TAP ${target.label}!',
+          subtitle: 'Do not fall for the distraction!',
+          badgeText: 'DISTRACTION',
+          displayColor: fakeColor,
+          targetColors: {target},
+          forbiddenColors: _otherColors(target, colors),
+          timeLimitMs: _baseTimeMs(clampedDiff) + 350,
+          difficulty: clampedDiff,
+          scoreReward: _rewardFor(clampedDiff, bonus: 10),
+        );
+
+      case ChallengeType.randomChaos:
+        final target = _pickColor(null, colors);
+        return Challenge(
+          id: id,
+          type: ChallengeType.randomChaos,
+          instruction: 'CHAOS: TAP ${target.label}!',
+          subtitle: 'Shuffled layout & deceptive ink!',
+          badgeText: 'RANDOM CHAOS',
+          displayColor: _pickColor(target, colors),
+          targetColors: {target},
+          forbiddenColors: _otherColors(target, colors),
+          timeLimitMs: (_baseTimeMs(clampedDiff) - 200).clamp(1600, 3600),
+          difficulty: clampedDiff,
+          scoreReward: _rewardFor(clampedDiff, bonus: 14),
+        );
     }
   }
 }

@@ -112,6 +112,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const Spacer(),
                     AppIcon(
+                      onTap: () =>
+                          _navigateAndRefresh(Routes.achievementsScreen),
+                      icon: const Icon(
+                        Icons.military_tech_rounded,
+                        color: AppColors.neonGold,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    AppIcon(
                       onTap: _showHowToPlay,
                       icon: const Icon(
                         Icons.help_outline_rounded,

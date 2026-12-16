@@ -59,6 +59,10 @@ class ChallengeValidator {
       case ChallengeType.tapSpecific:
       case ChallengeType.tapOpposite:
       case ChallengeType.avoidSpecific:
+      case ChallengeType.colorSwap:
+      case ChallengeType.noMistake:
+      case ChallengeType.distraction:
+      case ChallengeType.randomChaos:
         if (challenge.forbiddenColors.contains(tappedColor)) {
           return ValidationResult(
             outcome: RoundOutcome.failure,
@@ -101,6 +105,7 @@ class ChallengeValidator {
         );
 
       case ChallengeType.tapAllExcept:
+      case ChallengeType.doubleTrouble:
         if (challenge.forbiddenColors.contains(tappedColor)) {
           return ValidationResult(
             outcome: RoundOutcome.failure,
@@ -134,6 +139,7 @@ class ChallengeValidator {
         );
 
       case ChallengeType.tapFast:
+      case ChallengeType.speedRush:
         if (!challenge.targetColors.contains(tappedColor)) {
           return ValidationResult(
             outcome: RoundOutcome.failure,
@@ -188,6 +194,7 @@ class ChallengeValidator {
         );
 
       case ChallengeType.dontTouch:
+      case ChallengeType.survival:
         return ValidationResult(
           outcome: RoundOutcome.failure,
           progress: progress,
@@ -208,7 +215,8 @@ class ChallengeValidator {
     required Challenge challenge,
     required ChallengeProgress progress,
   }) {
-    if (challenge.type == ChallengeType.dontTouch) {
+    if (challenge.type == ChallengeType.dontTouch ||
+        challenge.type == ChallengeType.survival) {
       return ValidationResult(
         outcome: RoundOutcome.failure,
         progress: progress,
